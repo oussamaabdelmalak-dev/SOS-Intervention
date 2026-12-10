@@ -2,11 +2,16 @@ package com.example.sosintervention;
 
 import android.content.Intent;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Bundle;
+import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+
+import java.util.Locale;
 
 public class DetailActivity extends AppCompatActivity {
 
@@ -43,6 +48,10 @@ public class DetailActivity extends AppCompatActivity {
         TextView tvDispo = findViewById(R.id.tvDetailDispo);
         TextView tvContact = findViewById(R.id.tvDetailContact);
 
+        Button btnAppeler = findViewById(R.id.btnAppeler);
+        Button btnLocaliser = findViewById(R.id.btnLocaliser);
+        Button btnDevis = findViewById(R.id.btnDevis);
+
         // N3abbiw el profil complet mta3 l'expert wel rang mta3ou
         tvRang.setText("Intervenant n° " + position + " sur " + total);
         imgIcone.setImageResource(iconeResId);
@@ -59,6 +68,33 @@ public class DetailActivity extends AppCompatActivity {
         }
 
         tvContact.setText("Tél : " + telephone + "\nEmail : " + email + "\nGPS : " + latitude + ", " + longitude);
+
+        // 1. Bouton Appeler : Intent implicite ACTION_DIAL
+        btnAppeler.setOnClickListener(v ->
+                lancerSecurise(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + telephone)),
+                        "Aucune application d'appel disponible sur cet appareil."));
+
+        // 2. Bouton Localiser : Intent implicite ACTION_VIEW 3la GPS (Locale.US bech el fasla tkoun point)
+        btnLocaliser.setOnClickListener(v -> {
+            Uri geoUri = Uri.parse(String.format(Locale.US, "geo:%f,%f?q=%f,%f(%s)",
+                    latitude, longitude, latitude, longitude, Uri.encode(nom)));
+            lancerSecurise(new Intent(Intent.ACTION_VIEW, geoUri),
+                    "Aucune application de cartographie disponible sur cet appareil.");
+        });
+
+        // 3. Bouton Demander un devis : ACTION_SENDTO (mailto: bark bech yodhhar ken app el email)
+        btnDevis.setOnClickListener(v -> {
+            Intent emailIntent = new Intent(Intent.ACTION_SENDTO);
+            emailIntent.setData(Uri.parse("mailto:" + email));
+            emailIntent.putExtra(Intent.EXTRA_EMAIL, new String[]{email});
+            emailIntent.putExtra(Intent.EXTRA_SUBJECT, "Demande de devis - " + specialite);
+            // El message youfa lezem bel signature (esm w la9ab kemlin)
+            emailIntent.putExtra(Intent.EXTRA_TEXT,
+                    "Bonjour " + nom + ",\n\n"
+                    + "Je souhaite demander un devis pour une intervention en tant que " + specialite + ".\n\n"
+                    + "Cordialement,\n" + Config.SIGNATURE);
+            lancerSecurise(emailIntent, "Aucune application de messagerie disponible sur cet appareil.");
+        });
     }
 
     // Retour lel liste ki nclikiw 3la el fleche
@@ -66,5 +102,14 @@ public class DetailActivity extends AppCompatActivity {
     public boolean onSupportNavigateUp() {
         finish();
         return true;
+    }
+
+    // Methode wa7da lel 3 intents: nthabtou b resolveActivity() 9bal startActivity() sinon Toast
+    private void lancerSecurise(Intent intent, String messageErreur) {
+        if (intent.resolveActivity(getPackageManager()) != null) {
+            startActivity(intent);
+        } else {
+            Toast.makeText(this, messageErreur, Toast.LENGTH_LONG).show();
+        }
     }
 }
