@@ -73,20 +73,26 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"
-            android:text="@string/btn_appeler" />
+            android:backgroundTint="#2E7D32"
+            android:text="@string/btn_appeler"
+            android:textColor="#FFFFFF" />
 
         <Button
             android:id="@+id/btnLocaliser"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"
-            android:text="@string/btn_localiser" />
+            android:backgroundTint="#1565C0"
+            android:text="@string/btn_localiser"
+            android:textColor="#FFFFFF" />
 
         <Button
             android:id="@+id/btnDevis"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/btn_devis" />
+            android:backgroundTint="#EF6C00"
+            android:text="@string/btn_devis"
+            android:textColor="#FFFFFF" />
 
     </LinearLayout>
 </ScrollView>
